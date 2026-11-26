@@ -296,6 +296,9 @@ class ConversionsMixin(FAHost):
         régulière (construction de Thompson).
 
         Wrapper autour de NFA.from_regex() natif de automata-lib.
+        Le mot vide peut s'écrire « ε », comme dans les expressions
+        produites par to_regex_arden et les dérivées : il est traduit en
+        « () », la notation d'automata-lib.
 
         Parameters
         ----------
@@ -308,6 +311,9 @@ class ConversionsMixin(FAHost):
         """
         from automata.fa.nfa import NFA
         from ..nfa import ExtendedNFA
+
+        if "ε" not in input_symbols:
+            regex = regex.replace("ε", "()")
 
         native_result = NFA.from_regex(regex, input_symbols=input_symbols)
         return ExtendedNFA(

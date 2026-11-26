@@ -187,13 +187,19 @@ class OperationsMixin(FAHost):
 
         Réduction classique : L(self) ⊆ L(other) ssi
         L(self) ∩ complement(L(other)) est vide (§4.1, #24 du sujet).
+        Le complémentaire et le produit synchronisé sont définis sur des
+        DFA : un NFA (self ou other) est d'abord déterminisé.
 
         Complexity
         ----------
-        O(|Q1| . |Q2|)
+        O(|Q1| . |Q2|) pour deux DFA ; exponentiel au pire pour un NFA
+        (déterminisation).
         """
-        other_complement = other.complement()
-        product = self.cartesian_product(other_complement)
+        from automata.fa.dfa import DFA
+
+        left: Any = self if isinstance(self, DFA) else self.determinize()
+        right: Any = other if isinstance(other, DFA) else other.determinize()
+        product = left.cartesian_product(right.complement())
         return product.is_language_empty()
 
     def language_equals(self, other: Any) -> bool:

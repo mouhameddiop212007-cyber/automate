@@ -8,12 +8,28 @@ algorithmes classiques de théorie des langages sur les automates finis, les exp
 
 ## Installation
 
+**Prérequis :**
+
+| Composant | Version |
+|---|---|
+| Python | **3.10 ou plus** (testé en CI sur 3.10, 3.11, 3.12 et 3.13) |
+| automata-lib | **9.2.0** (version figée) |
+| Graphviz | facultatif, uniquement pour les exports visuels |
+
 ```bash
-brew install graphviz pkg-config cairo      # macOS : nécessaire pour les exports visuels
+git clone https://github.com/mouhameddiop212007-cyber/automate.git
+cd automate
 python3 -m venv automate-env
-source automate-env/bin/activate
-pip install -e .
-pip install pytest hypothesis pytest-cov    # pour lancer les tests
+source automate-env/bin/activate            # Windows : automate-env\Scripts\activate
+pip install -r requirements.txt             # automata-lib 9.2.0 + outils de test
+pip install -e .                            # installe automata_extensions
+```
+
+Pour les exports visuels (facultatif) :
+
+```bash
+brew install graphviz pkg-config cairo      # macOS (Linux : apt install graphviz graphviz-dev)
+pip install -e ".[visual]"
 ```
 
 ## Utilisation
@@ -144,3 +160,14 @@ accord entre `minimize` et `minimize_hopcroft`, etc.) sur des automates génér�
 - `syntactic_monoid` peut être de taille exponentielle ; `residual_automaton` est en O(|Q|³·|Σ|).
 - Dans `minimize_hopcroft`, la file de séparateurs est une liste Python (retraits en O(n)) : simplification
   pédagogique, la borne O(n log n) n'est donc pas atteinte à la lettre.
+
+## Licence et crédits
+
+Ce projet est distribué sous **licence MIT** (voir le fichier [`LICENSE`](LICENSE)).
+
+Il étend la bibliothèque **[automata-lib](https://github.com/caleb531/automata)** de
+**Caleb Evans**, elle aussi sous licence MIT (© 2016-2025 Caleb Evans).
+Documentation officielle : <https://caleb531.github.io/automata/>.
+automata-lib est utilisée telle quelle (version 9.2.0), sans aucune modification de son code.
+
+**Auteur de l'extension :** Mouhamed Diop, L2 Informatique, Université Grenoble Alpes (2026).

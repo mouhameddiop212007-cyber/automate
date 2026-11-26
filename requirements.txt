@@ -1,0 +1,11 @@
+# Dépendances d'exécution (Python >= 3.10)
+automata-lib==9.2.0
+
+# Exports visuels (facultatif ; nécessite Graphviz installé sur le système)
+# pygraphviz
+# coloraide
+
+# Tests
+pytest
+pytest-cov
+hypothesis

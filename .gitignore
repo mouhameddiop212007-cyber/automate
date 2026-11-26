@@ -14,3 +14,4 @@ __pycache__/
 tmp.dot
 Exemples.pdf
 automata_documentation_v1.pdf
+docs/_build/

@@ -65,6 +65,15 @@ nfa.accepts_input('aab')         # True
 ExtendedDFA.brzozowski_derivative('ab', 'a')   # 'b'
 ```
 
+## Documentation
+
+La documentation de référence complète est dans
+[`docs/documentation_automata_extensions.pdf`](docs/documentation_automata_extensions.pdf) :
+chaque classe et chaque fonction, avec un exemple minimal à copier-coller et sa sortie.
+Les sorties ne sont pas écrites à la main : le PDF est généré en **exécutant** tous les exemples
+(`python docs/build_pdf.py`, nécessite `pandoc` et une distribution LaTeX), et le test
+`tests/test_documentation.py` les ré-exécute à chaque lancement de la suite de tests.
+
 ## Exemples
 
 Le notebook [`visite_guidee.ipynb`](visite_guidee.ipynb) déroule une visite guidée (analyse, opérations, minimisation, regex, NFA epsilon, grammaires, export DOT), avec les sorties.
@@ -121,9 +130,15 @@ automata_extensions/
 │       ├── conversions.py    epsilon, déterminisation, regex <-> automates
 │       ├── grammaire.py      grammaires, dérivations, résiduels, morphismes
 │       └── visualisation.py  export DOT / SVG / PDF
+├── fa/gnfa.py             ExtendedGNFA : élimination d'états pas à pas
 ├── grammar/               Grammar, RegularGrammar, Node/Leaf (arbres de dérivation)
-└── regex_ast.py           AST des regex, dérivées de Brzozowski, lemme d'Arden
-tests/                     tests unitaires + property-based (hypothesis)
+├── regex_ast.py           AST des regex, dérivées de Brzozowski et d'Antimirov, lemme d'Arden
+├── cfg.py                 grammaires hors-contexte : Chomsky, CYK, Earley
+├── pda.py                 automates à pile
+├── buchi.py               automates de Büchi (mots infinis)
+└── learning.py            apprentissage actif : L* d'Angluin
+docs/                      documentation PDF et son générateur (build_pdf.py)
+tests/                     tests unitaires + property-based (hypothesis) + exemples de la doc
 ```
 
 ## Principes de conception

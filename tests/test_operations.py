@@ -83,6 +83,18 @@ def test_language_subset_false_when_not_included():
     assert dfa.language_subset(narrow_dfa) is False
 
 
+def test_language_subset_and_equals_accept_nfa_arguments():
+    # Régression : le complémentaire n'existe que sur DFA, un NFA en
+    # argument faisait planter language_subset / language_equals.
+    nfa = ExtendedNFA.regex_to_nfa('(a|b)*b', {'a', 'b'})
+    a_star = ExtendedNFA.regex_to_nfa('a*', {'a', 'b'})
+    dfa = nfa.determinize()
+    assert dfa.language_equals(nfa) is True
+    assert nfa.language_equals(dfa) is True
+    assert nfa.language_subset(a_star) is False
+    assert a_star.language_subset(nfa) is False
+
+
 def test_language_equals_true_for_same_dfa():
     dfa = make_simple_dfa()
     assert dfa.language_equals(dfa) is True

@@ -119,7 +119,9 @@ class Star(RegexNode):
 
     def __repr__(self) -> str:
         inner_repr = repr(self.inner)
-        if isinstance(self.inner, Symbol):
+        # Un symbole n'a pas besoin de parenthèses, et une union les a
+        # déjà : (a|b)* et non ((a|b))*.
+        if isinstance(self.inner, (Symbol, Union)):
             return f"{inner_repr}*"
         return f"({inner_repr})*"
 

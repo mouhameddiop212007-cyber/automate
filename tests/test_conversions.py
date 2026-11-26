@@ -175,3 +175,27 @@ def test_eliminate_epsilon_states_normalized_copies_real_transitions():
     result = nfa.eliminate_epsilon_states_normalized()
     for word in ['', 'a']:
         assert nfa.accepts_input(word) == result.accepts_input(word)
+
+
+def test_regex_to_nfa_accepts_epsilon_written_as_greek_letter():
+    # Les regex produites par to_regex_arden contiennent « ε » : elles
+    # doivent pouvoir être relues par regex_to_nfa (aller-retour).
+    nfa = ExtendedNFA.regex_to_nfa('a(b|ε)', {'a', 'b'})
+    assert nfa.accepts_input('a') and nfa.accepts_input('ab')
+    assert not nfa.accepts_input('b')
+
+    no_aba = ExtendedDFA(
+        states={'0', '1', '2'},
+        input_symbols={'a', 'b'},
+        transitions={
+            '0': {'a': '1', 'b': '0'},
+            '1': {'a': '1', 'b': '2'},
+            '2': {'b': '0'},
+        },
+        initial_state='0',
+        final_states={'0', '1', '2'},
+        allow_partial=True,
+    )
+    regex = no_aba.to_regex_arden()
+    assert 'ε' in regex
+    assert ExtendedNFA.regex_to_nfa(regex, {'a', 'b'}).language_equals(no_aba)

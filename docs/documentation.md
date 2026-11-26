@@ -980,13 +980,17 @@ print(tout.is_universal_language(), tout.complement().is_universal_language())
 ## `regex_to_nfa(regex, input_symbols)` (méthode de classe)
 
 NFA reconnaissant une **expression régulière** (construction de Thompson,
-via automata-lib). Syntaxe : `|` union, `*` étoile, `()` groupement.
+via automata-lib). Syntaxe : `|` union, `*` étoile, `()` groupement ; le
+mot vide s'écrit `ε` (ou `()`), comme dans les expressions produites par
+`to_regex_arden` : elles peuvent donc être relues.
 
 ```python
 from automata_extensions.fa.nfa import ExtendedNFA
 
 nfa = ExtendedNFA.regex_to_nfa("(a|b)*abb", {"a", "b"})
 print(nfa.accepts_input("babb"), nfa.accepts_input("abab"))
+opt = ExtendedNFA.regex_to_nfa("a(b|ε)", {"a", "b"})   # ab ou a
+print(opt.accepts_input("a"), opt.accepts_input("ab"))
 ```
 
 ## `to_gnfa()`

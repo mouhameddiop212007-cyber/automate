@@ -76,6 +76,8 @@ Les sorties ne sont pas écrites à la main : le PDF est généré en **exécuta
 
 ## Exemples
 
+Le notebook [`presentation.ipynb`](presentation.ipynb) présente toutes les fonctionnalités à travers des exercices de TD (contexte, code, exécution, dessins des automates) : c'est le support de la vidéo de présentation.
+
 Le notebook [`visite_guidee.ipynb`](visite_guidee.ipynb) déroule une visite guidée (analyse, opérations, minimisation, regex, NFA epsilon, grammaires, export DOT), avec les sorties.
 
 ## Extensions au-delà du cahier des charges

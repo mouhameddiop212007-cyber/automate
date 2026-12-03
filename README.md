@@ -76,7 +76,9 @@ Les sorties ne sont pas écrites à la main : le PDF est généré en **exécuta
 
 ## Exemples
 
-Le notebook [`presentation.ipynb`](presentation.ipynb) présente toutes les fonctionnalités à travers des exercices de TD (contexte, code, exécution, dessins des automates) : c'est le support de la vidéo de présentation.
+Le notebook [`presentation.ipynb`](presentation.ipynb) présente les fonctionnalités à travers des exercices de TD (contexte, code, exécution, dessins des automates) : c'est le support de la vidéo de présentation.
+
+Le notebook [`complements_video.ipynb`](complements_video.ipynb) le complète avec les fonctionnalités qui n'y apparaissent pas : parcours, composantes fortement connexes, décision (vide, infini, universel), opérations sur les langages, exports DOT/SVG/PDF/TikZ, système d'équations, résiduels, morphismes, monoïde syntaxique, analyse et nettoyage de grammaires hors-contexte, automate à pile écrit à la main, opérations sur les automates de Büchi.
 
 Le notebook [`visite_guidee.ipynb`](visite_guidee.ipynb) déroule une visite guidée (analyse, opérations, minimisation, regex, NFA epsilon, grammaires, export DOT), avec les sorties.
 
@@ -168,7 +170,6 @@ accord entre `minimize` et `minimize_hopcroft`, etc.) sur des automates génér�
 
 ## Limites connues
 
-- `export_tikz` n'est pas implémenté (il faudrait la dépendance externe `dot2tex`) ; il lève `NotImplementedError`.
 - `is_isomorphic` n'est rigoureux que pour des DFA (un seul successeur par symbole).
 - `cartesian_product` ignore les transitions manquantes : correct avec le prédicat par défaut (intersection),
   à revoir pour un prédicat personnalisé de type union.

@@ -292,3 +292,9 @@ def test_enumeration_matches_membership(grammar):
     assert listed == {w for w in words("ab", 4) if grammar.earley_accepts(w)}
     if grammar.is_empty_language():
         assert not listed
+
+
+def test_cyk_parse_mot_vide_non_engendre():
+    # la grammaire n'engendre pas ε : pas d'arbre pour le mot vide
+    grammar = ContextFreeGrammar.from_text("S -> a S b | a b", start="S")
+    assert grammar.cyk_parse("") is None

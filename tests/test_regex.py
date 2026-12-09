@@ -111,3 +111,47 @@ def test_solve_equation_system_two_variables():
     assert reconstructed.accepts_input('aba') is True
     assert reconstructed.accepts_input('b') is False
     assert reconstructed.accepts_input('') is False
+
+
+def test_egalites_des_noeuds():
+    from automata_extensions.regex_ast import Empty, Epsilon, Star, Symbol
+
+    assert Empty() == Empty()
+    assert Empty() != Epsilon()
+    assert Epsilon() == Epsilon()
+    assert Epsilon() != Symbol('a')
+    assert Symbol('a') == Symbol('a')
+    assert Symbol('a') != Symbol('b')
+    assert Star(Symbol('a')) == Star(Symbol('a'))
+    assert Star(Symbol('a')) != Star(Symbol('b'))
+
+
+def test_parse_regex_erreurs():
+    import pytest
+    from automata_extensions.regex_ast import parse_regex
+
+    with pytest.raises(ValueError, match="caractère inattendu"):
+        parse_regex('a#')
+    with pytest.raises(ValueError, match="invalide"):
+        parse_regex('a)')
+
+
+def test_noeud_inconnu():
+    import pytest
+    from automata_extensions.regex_ast import (
+        RegexNode,
+        derivative,
+        is_nullable,
+        partial_derivatives,
+    )
+
+    class Inconnu(RegexNode):
+        pass
+
+    for fonction in (
+        is_nullable,
+        lambda n: derivative(n, 'a'),
+        lambda n: partial_derivatives(n, 'a'),
+    ):
+        with pytest.raises(TypeError, match="nœud inconnu"):
+            fonction(Inconnu())

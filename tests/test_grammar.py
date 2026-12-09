@@ -206,3 +206,53 @@ def test_automaton_morphism_false_on_wrong_target_transition():
         '3': '2',
     }  # états finaux OK par coïncidence mais transitions fausses
     assert dfa.automaton_morphism(dfa, wrong_target_mapping) is False
+
+
+def test_derivation_tree_mot_rejete():
+    import pytest
+
+    with pytest.raises(ValueError, match="n'est pas reconnu"):
+        make_simple_dfa().derivation_tree('b')
+
+
+def test_leaf_repr():
+    from automata_extensions.grammar.parse_tree import Leaf
+
+    assert repr(Leaf('a')) == 'a'
+
+
+def _sans_transition(finals):
+    # aucune transition : le résultat ne dépend pas de l'ordre (aléatoire)
+    # dans lequel automaton_morphism parcourt l'ensemble des états
+    return ExtendedNFA(
+        states={'1', '2'},
+        input_symbols={'a'},
+        transitions={'1': {}, '2': {}},
+        initial_state='1',
+        final_states=finals,
+    )
+
+
+def test_automaton_morphism_etat_absent_de_la_correspondance():
+    nfa = _sans_transition(set())
+    # '2' n'a pas d'image
+    assert nfa.automaton_morphism(nfa, {'1': '1'}) is False
+
+
+def test_automaton_morphism_final_non_respecte():
+    nfa = _sans_transition({'2'})
+    # '2' est final, mais son image '1' ne l'est pas
+    assert nfa.automaton_morphism(nfa, {'1': '1', '2': '1'}) is False
+
+
+def test_automaton_morphism_cible_sans_image():
+    # états entiers : leur hachage est fixe, donc 0 est toujours examiné
+    # avant 1 ; la transition 0 -a-> 1 mène à un état sans image
+    nfa = ExtendedNFA(
+        states={0, 1},
+        input_symbols={'a'},
+        transitions={0: {'a': {1}}, 1: {}},
+        initial_state=0,
+        final_states=set(),
+    )
+    assert nfa.automaton_morphism(nfa, {0: 0}) is False

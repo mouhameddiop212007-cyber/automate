@@ -199,3 +199,51 @@ def test_regex_to_nfa_accepts_epsilon_written_as_greek_letter():
     regex = no_aba.to_regex_arden()
     assert 'ε' in regex
     assert ExtendedNFA.regex_to_nfa(regex, {'a', 'b'}).language_equals(no_aba)
+
+
+def test_eliminate_epsilon_normalized_entree_epsilon_vide():
+    # '2' porte une entrée epsilon explicite mais vide : elle doit être
+    # ignorée quand on recopie les transitions de '2' sur '1'
+    nfa = ExtendedNFA(
+        states={'1', '2'},
+        input_symbols={'a'},
+        transitions={'1': {'': {'2'}}, '2': {'a': {'2'}, '': set()}},
+        initial_state='1',
+        final_states={'2'},
+    )
+    result = nfa.eliminate_epsilon_states_normalized()
+    assert '' not in result.transitions['1']
+    assert result.accepts_input('')
+    assert result.accepts_input('aaa')
+
+
+def test_eliminate_epsilon_normalized_depuis_un_dfa():
+    # un DFA dont l'alphabet contient '' : ses transitions epsilon sont
+    # des chaînes (un seul état cible), pas des ensembles
+    dfa = ExtendedDFA(
+        states={'1', '2'},
+        input_symbols={'', 'a'},
+        transitions={'1': {'': '2'}, '2': {'a': '2'}},
+        initial_state='1',
+        final_states={'2'},
+        allow_partial=True,
+    )
+    result = dfa.eliminate_epsilon_states_normalized()
+    assert '' not in result.transitions['1']
+    assert '1' in result.final_states
+    assert all(result.accepts_input(w) for w in ['', 'a', 'aa'])
+
+
+def test_eliminate_epsilon_normalized_attend_la_fin_de_chaine():
+    # 0 -eps-> 1 -eps-> 2 : états entiers, donc 0 est toujours traité en
+    # premier, alors que 1 n'est pas encore epsilon-libre (il faut attendre)
+    nfa = ExtendedNFA(
+        states={0, 1, 2},
+        input_symbols={'a'},
+        transitions={0: {'': {1}}, 1: {'': {2}}, 2: {'a': {2}}},
+        initial_state=0,
+        final_states={2},
+    )
+    result = nfa.eliminate_epsilon_states_normalized()
+    assert all('' not in result.transitions[s] for s in result.states)
+    assert all(result.accepts_input(w) for w in ['', 'a', 'aaa'])

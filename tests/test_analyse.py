@@ -271,3 +271,15 @@ def test_has_cycle_true_on_multi_state_cycle():
         final_states={'1'},
     )
     assert dfa.has_cycle() is True
+
+
+def test_is_language_infinite_sans_etat_utile():
+    # aucun état final : aucun état utile, donc le langage est vide
+    dfa = ExtendedDFA(
+        states={'1'},
+        input_symbols={'a'},
+        transitions={'1': {'a': '1'}},
+        initial_state='1',
+        final_states=set(),
+    )
+    assert dfa.is_language_infinite() is False

@@ -560,3 +560,81 @@ def test_is_isomorphic_false_when_branching_factor_differs():
         final_states={'2'},
     )
     assert nfa1.is_isomorphic(nfa2) is False
+
+
+def test_is_isomorphic_image_deja_fixee_incoherente():
+    # A : 1 -> 2 -> 1 (cycle de longueur 2) ; B : 1 -> 2 -> 2
+    # en revenant sur 1 depuis 2, A impose 1 -> 1 mais B mène à 2
+    a = ExtendedDFA(
+        states={'1', '2'},
+        input_symbols={'a'},
+        transitions={'1': {'a': '2'}, '2': {'a': '1'}},
+        initial_state='1',
+        final_states=set(),
+    )
+    b = ExtendedDFA(
+        states={'1', '2'},
+        input_symbols={'a'},
+        transitions={'1': {'a': '2'}, '2': {'a': '2'}},
+        initial_state='1',
+        final_states=set(),
+    )
+    assert a.is_isomorphic(b) is False
+
+
+def test_is_isomorphic_cible_deja_prise():
+    # A va de 1 vers un nouvel état 2, B boucle sur 1, déjà associé
+    a = ExtendedDFA(
+        states={'1', '2'},
+        input_symbols={'a'},
+        transitions={'1': {'a': '2'}, '2': {'a': '2'}},
+        initial_state='1',
+        final_states=set(),
+    )
+    b = ExtendedDFA(
+        states={'1', '2'},
+        input_symbols={'a'},
+        transitions={'1': {'a': '1'}, '2': {'a': '2'}},
+        initial_state='1',
+        final_states=set(),
+    )
+    assert a.is_isomorphic(b) is False
+
+
+def test_prefix_closed_sublanguage_initial_final():
+    # 1 (final) -a-> 2 (final) -a-> 3 (non final, puits)
+    dfa = ExtendedDFA(
+        states={'1', '2', '3'},
+        input_symbols={'a'},
+        transitions={'1': {'a': '2'}, '2': {'a': '3'}, '3': {'a': '3'}},
+        initial_state='1',
+        final_states={'1', '2'},
+    )
+    sub = dfa.prefix_closed_sublanguage()
+    assert sub.states == {'1', '2'}
+    assert sub.accepts_input('')
+    assert sub.accepts_input('a')
+    assert not sub.accepts_input('aa')
+
+
+def test_syntactic_monoid_automate_partiel():
+    # 1 -a-> 2 -b-> 1, autres transitions absentes : certaines
+    # compositions tombent sur "pas de transition" (None)
+    dfa = ExtendedDFA(
+        states={'1', '2'},
+        input_symbols={'a', 'b'},
+        transitions={'1': {'a': '2'}, '2': {'b': '1'}},
+        initial_state='1',
+        final_states={'1'},
+        allow_partial=True,
+    )
+    monoid = dfa.syntactic_monoid()
+    # identité, a, b, ab, ba, et le zéro (aa, bb...)
+    assert monoid == {
+        ('1', '2'),
+        ('2', None),
+        (None, '1'),
+        ('1', None),
+        (None, '2'),
+        (None, None),
+    }
